@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucas Giarraffa — Sviluppatore Web &amp; Mobile</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        ink: '#181024',
+                        muted: '#594C64',
+                        surface: '#F5F2EC',
+                        cream: '#FCFBF8',
+                        line: '#E2DCD2',
+                        'dv-footer': '#090212',
+                        'dv-base': '#0D041A',
+                        'dv-panel': '#16072B',
+                        'dv-band': '#220B42',
+                        'dv-border': '#2E1065',
+                        'dv-rich': '#3B0764',
+                        'dv-btn': '#5B21B6',
+                        'dv-accent': '#7C3AED',
+                        'dv-lilac': '#C4B5FD',
+                        'dv-soft': '#EDE7DD',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F5F2EC;
+            color: #181024;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Griglia architettonica sottile per la Hero */
+        .hero-grid {
+            background-image:
+                linear-gradient(to right, rgba(124, 58, 237, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(124, 58, 237, 0.08) 1px, transparent 1px);
+            background-size: 56px 56px;
+        }
+
+        /* Marquee infinito fluido */
+        @keyframes marquee-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marquee-scroll 26s linear infinite;
+        }
+        .marquee-wrap:hover .marquee-track {
+            animation-play-state: paused;
+        }
+
+        /* Micro-animazione sobria allo scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hover lift pulito sui mockup */
+        .mockup-frame {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+        }
+        .case-study:hover .mockup-frame {
+            transform: translateY(-6px);
+            border-color: #7C3AED;
+        }
+
+        /* Transizione card showcase nella Hero */
+        .hero-slide {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        /* Barra di progresso scroll in alto */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #5B21B6, #A78BFA, #7C3AED);
+            z-index: 60;
+            transition: width 0.08s linear;
+        }
+
+        /* Aura viola sottile animata nella Hero */
+        @keyframes aura-float {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.45; }
+            50% { transform: translate(30px, -24px) scale(1.12); opacity: 0.65; }
+        }
+        @keyframes aura-float-alt {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+            50% { transform: translate(-28px, 22px) scale(1.08); opacity: 0.5; }
+        }
+        .hero-aura-1 {
+            animation: aura-float 11s ease-in-out infinite;
+        }
+        .hero-aura-2 {
+            animation: aura-float-alt 14s ease-in-out infinite;
+        }
+
+        /* Entrata a cascata per la Hero */
+        @keyframes fade-up-hero {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero-enter {
+            opacity: 0;
+            animation: fade-up-hero 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .hero-delay-1 { animation-delay: 0.08s; }
+        .hero-delay-2 { animation-delay: 0.18s; }
+        .hero-delay-3 { animation-delay: 0.28s; }
+        .hero-delay-4 { animation-delay: 0.38s; }
+
+        /* Tilt 3D sui mockup */
+        .tilt-card {
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .tilt-card:hover {
+            box-shadow: 0 24px 48px -18px rgba(91, 33, 182, 0.38);
+        }
+
+        /* Pulse discreto sul pallino di disponibilità */
+        @keyframes soft-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.65); }
+            70% { box-shadow: 0 0 0 7px rgba(124, 58, 237, 0); }
+        }
+        .status-dot {
+            animation: soft-pulse 2.2s ease-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-surface text-ink selection:bg-dv-btn selection:text-white">
+
+    <!-- Barra di progresso scroll -->
+    <div id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- 1. NAVBAR STICKY -->
+    <header class="sticky top-0 z-40 bg-dv-base/95 backdrop-blur-sm border-b border-dv-border">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <a href="#" id="header-logo" class="font-bold text-[15px] tracking-tight text-white hover:text-dv-lilac transition-colors inline-flex items-center gap-0.5">
+                Lucas Giarraffa<span class="text-dv-accent">.</span>
+            </a>
+
+            <!-- Navigazione Desktop -->
+            <nav class="hidden md:flex items-center gap-7 text-sm text-dv-lilac/80">
+                <a href="#progetti" class="hover:text-white transition-colors">Progetti</a>
+                <a href="#stack" class="hover:text-white transition-colors">Stack</a>
+                <a href="#percorso" class="hover:text-white transition-colors">Percorso</a>
+                <a href="#contatti" class="hover:text-white transition-colors">Contatti</a>
+                <a href="#contatti" class="ml-1 px-4 py-2 rounded-lg bg-dv-btn text-white font-medium hover:bg-dv-accent transition-colors">
+                    Scrivimi
+                </a>
+            </nav>
+
+            <!-- Pulsante Menu Mobile -->
+            <button type="button" id="mobile-menu-btn" class="md:hidden p-2 -mr-2 text-white" aria-label="Apri menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 17h16"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-dv-border bg-dv-panel px-5 py-4 space-y-3 text-sm">
+            <a href="#progetti" class="block py-1 text-dv-lilac hover:text-white">Progetti</a>
+            <a href="#stack" class="block py-1 text-dv-lilac hover:text-white">Stack</a>
+            <a href="#percorso" class="block py-1 text-dv-lilac hover:text-white">Percorso</a>
+            <a href="#contatti" class="block py-1 text-dv-lilac hover:text-white">Contatti</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. HERO SECTION (#0D041A) -->
+        <section class="relative bg-dv-base hero-grid border-b border-dv-border overflow-hidden">
+            <!-- Aura di sfondo animata -->
+            <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-dv-btn/35 blur-3xl hero-aura-1" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-28 right-0 w-[28rem] h-[28rem] rounded-full bg-dv-accent/25 blur-3xl hero-aura-2" aria-hidden="true"></div>
+
+            <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-16 sm:pt-24 sm:pb-24 lg:pt-28 lg:pb-24">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                    <!-- Colonna sinistra: headline editoriale e metriche -->
+                    <div class="lg:col-span-7">
+                        <div class="hero-enter hero-delay-1 inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-dv-panel border border-dv-border text-xs font-mono text-dv-lilac mb-7">
+                            <span class="w-1.5 h-1.5 rounded-full bg-dv-accent status-dot"></span>
+                            <span id="hero-availability">Disponibile per collaborazioni · Palermo, IT</span>
+                        </div>
+
+                        <h1 class="hero-enter hero-delay-2 text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold tracking-tight leading-[1.06] text-white mb-6">
+                            Costruisco prodotti <span class="text-dv-accent">web e mobile</span> che funzionano.
+                        </h1>
+
+                        <p id="hero-subtitle" class="hero-enter hero-delay-3 text-base sm:text-lg text-dv-lilac/85 leading-relaxed max-w-xl mb-9">
+                            Sono Lucas Giarraffa, sviluppatore con un anno di esperienza pratica da Palermo. Trasformo idee in applicazioni concrete, interfacce ordinate e codice facile da mantenere.
+                        </p>
+
+                        <div class="hero-enter hero-delay-4 flex flex-wrap items-center gap-3.5 mb-12">
+                            <a href="#progetti" class="px-6 py-3 rounded-lg bg-dv-btn text-white text-sm font-semibold hover:bg-dv-accent hover:-translate-y-0.5 transition-all">
+                                Esplora i progetti
+                            </a>
+                            <a href="#contatti" class="px-6 py-3 rounded-lg bg-dv-panel border border-dv-border text-white text-sm font-semibold hover:border-dv-accent hover:-translate-y-0.5 transition-all">
+                                Contattami
+                            </a>
+                        </div>
+
+                        <!-- Fascia metriche essenziale -->
+                        <div class="hero-enter hero-delay-4 grid grid-cols-3 gap-4 sm:gap-8 pt-7 border-t border-dv-border max-w-lg">
+                            <div>
+                                <p class="font-mono text-2xl sm:text-3xl font-semibold text-white count-up" data-target="3" data-pad="2">00</p>
+                                <p class="font-mono text-[11px] uppercase tracking-wider text-dv-lilac/75 mt-1">Progetti live</p>
+                            </div>
+                            <div class="border-l border-dv-border pl-4 sm:pl-6">
+                                <p class="font-mono text-2xl sm:text-3xl font-semibold text-white count-up" data-target="1" data-pad="2">00</p>
+                                <p class="font-mono text-[11px] uppercase tracking-wider text-dv-lilac/75 mt-1">Anno di sviluppo</p>
+                            </div>
+                            <div class="border-l border-dv-border pl-4 sm:pl-6">
+                                <p class="font-mono text-lg sm:text-2xl font-semibold text-white leading-tight pt-1">Palermo, IT</p>
+                                <p class="font-mono text-[11px] uppercase tracking-wider text-dv-lilac/75 mt-1">Base operativa</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Colonna destra: Showcase interattivo dei 3 progetti -->
+                    <div class="lg:col-span-5 hero-enter hero-delay-3">
+                        <div id="hero-showcase-card" class="rounded-2xl bg-dv-panel border border-dv-border p-5 sm:p-6 tilt-card">
+                            <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-dv-border">
+                                <span class="font-mono text-[11px] uppercase tracking-wider text-dv-lilac/75">In evidenza</span>
+                                <div id="hero-switcher-dots" class="flex items-center gap-1.5"></div>
+                            </div>
+
+                            <div id="hero-showcase-content" class="hero-slide min-h-[260px] flex flex-col justify-between">
+                                <!-- Inserito dinamicamente da JS -->
+                            </div>
+
+                            <div class="pt-5 mt-5 border-t border-dv-border flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="hero-prev-btn" class="w-9 h-9 rounded-lg bg-dv-base border border-dv-border text-dv-lilac hover:text-white hover:border-dv-accent transition-colors flex items-center justify-center" aria-label="Progetto precedente">
+                                        ←
+                                    </button>
+                                    <button type="button" id="hero-next-btn" class="w-9 h-9 rounded-lg bg-dv-base border border-dv-border text-dv-lilac hover:text-white hover:border-dv-accent transition-colors flex items-center justify-center" aria-label="Progetto successivo">
+                                        →
+                                    </button>
+                                </div>
+                                <button type="button" id="hero-open-project" class="px-4 py-2 rounded-lg bg-dv-btn text-white text-xs font-semibold hover:bg-dv-accent transition-colors">
+                                    Dettagli ↗
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MARQUEE TECNOLOGICO INFINITO (#220B42) -->
+        <div class="bg-dv-band border-b border-dv-border py-4 overflow-hidden marquee-wrap select-none" aria-label="Tecnologie utilizzate">
+            <div class="marquee-track font-mono text-xs sm:text-sm uppercase tracking-[0.18em] text-dv-lilac">
+                <div class="flex items-center gap-10 pr-10">
+                    <span>HTML</span><span class="text-dv-accent">•</span>
+                    <span>CSS</span><span class="text-dv-accent">•</span>
+                    <span>JavaScript</span><span class="text-dv-accent">•</span>
+                    <span>React</span><span class="text-dv-accent">•</span>
+                    <span>Mobile</span><span class="text-dv-accent">•</span>
+                    <span>UI/UX</span><span class="text-dv-accent">•</span>
+                    <span>Git</span><span class="text-dv-accent">•</span>
+                    <span>Node.js</span><span class="text-dv-accent">•</span>
+                    <span>REST API</span><span class="text-dv-accent">•</span>
+                </div>
+                <div class="flex items-center gap-10 pr-10" aria-hidden="true">
+                    <span>HTML</span><span class="text-dv-accent">•</span>
+                    <span>CSS</span><span class="text-dv-accent">•</span>
+                    <span>JavaScript</span><span class="text-dv-accent">•</span>
+                    <span>React</span><span class="text-dv-accent">•</span>
+                    <span>Mobile</span><span class="text-dv-accent">•</span>
+                    <span>UI/UX</span><span class="text-dv-accent">•</span>
+                    <span>Git</span><span class="text-dv-accent">•</span>
+                    <span>Node.js</span><span class="text-dv-accent">•</span>
+                    <span>REST API</span><span class="text-dv-accent">•</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. CASE STUDY ALTERNATI (#FFFFFF) -->
+        <section id="progetti" class="bg-white border-b border-line">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 pb-8 border-b border-line reveal">
+                    <div>
+                        <p class="font-mono text-xs uppercase tracking-wider text-dv-btn mb-2">Case Study Selezionati</p>
+                        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-ink">Lavori principali</h2>
+                    </div>
+
+                    <!-- Filtri categoria -->
+                    <div id="project-filters" class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-filter="Tutti" class="filter-pill px-4 py-2 rounded-lg text-sm font-medium bg-dv-base text-white transition-colors">Tutti</button>
+                        <button type="button" data-filter="Web" class="filter-pill px-4 py-2 rounded-lg text-sm font-medium bg-surface border border-line text-dv-rich hover:border-dv-btn transition-colors">Web</button>
+                    </div>
+                </div>
+
+                <!-- Lista Case Study a tutta larghezza -->
+                <div id="projects-container" class="space-y-20 sm:space-y-28">
+                    <!-- Inserito dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. CHI SONO & STACK (#16072B) -->
+        <section id="stack" class="bg-dv-panel text-white border-b border-dv-border">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 reveal">
+                    <div class="lg:col-span-5">
+                        <p class="font-mono text-xs uppercase tracking-wider text-dv-accent mb-2">Chi sono</p>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-6">
+                            Meno fronzoli, più prodotto reale.
+                        </h2>
+                        <div id="bio-container" class="space-y-4 text-base text-dv-lilac/85 leading-relaxed">
+                            <!-- Inserito da JS -->
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7">
+                        <p class="font-mono text-xs uppercase tracking-wider text-dv-accent mb-2">Competenze &amp; Strumenti</p>
+                        <h3 class="text-2xl font-bold tracking-tight text-white mb-6">Stack tecnico</h3>
+                        <div id="stack-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Inserito da JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. PERCORSO (#FCFBF8 / Soft Cream) -->
+        <section id="percorso" class="bg-cream border-b border-line">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24 reveal">
+                <div class="mb-12">
+                    <p class="font-mono text-xs uppercase tracking-wider text-dv-btn mb-2">Esperienze</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">Percorso</h2>
+                </div>
+
+                <div id="experience-container" class="relative border-l-2 border-dv-btn pl-7 sm:pl-10 space-y-12 ml-2">
+                    <!-- Inserito da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. CONTATTI (#0D041A) -->
+        <section id="contatti" class="bg-dv-base text-white border-b border-dv-border">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28 reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+                    <div class="lg:col-span-5">
+                        <p class="font-mono text-xs uppercase tracking-wider text-dv-accent mb-3">Contatti</p>
+                        <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-white mb-5">
+                            Hai un'idea?<br><span class="text-dv-accent">Costruiamola.</span>
+                        </h2>
+                        <p class="text-base text-dv-lilac/85 leading-relaxed mb-8">
+                            Disponibile per progetti web, app mobile e collaborazioni concrete. Scrivimi direttamente via email o usando il modulo qui accanto.
+                        </p>
+
+                        <!-- Box copia email -->
+                        <div class="p-4 rounded-xl bg-dv-panel border border-dv-border flex items-center justify-between gap-4 mb-6">
+                            <div class="min-w-0">
+                                <p class="font-mono text-[11px] uppercase tracking-wider text-dv-lilac/70 mb-0.5">Email diretta</p>
+                                <a id="contact-email-text" href="mailto:giarraffalucas@gmail.com" class="text-sm sm:text-base font-medium text-white hover:text-dv-lilac transition-colors truncate block">giarraffalucas@gmail.com</a>
+                            </div>
+                            <button type="button" id="copy-email-btn" class="shrink-0 px-3.5 py-2 rounded-lg bg-dv-btn text-white text-xs font-mono font-medium hover:bg-dv-accent transition-colors">
+                                Copia
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <a id="contact-mailto-btn" href="mailto:giarraffalucas@gmail.com" class="px-5 py-2.5 rounded-lg bg-dv-btn text-white text-sm font-semibold hover:bg-dv-accent transition-colors">
+                                Apri mail
+                            </a>
+                            <a id="social-whatsapp" href="https://wa.me/39INSERISCI_NUMERO" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-lg bg-dv-panel border border-dv-border text-white text-sm font-semibold hover:border-dv-accent transition-colors inline-flex items-center gap-1.5">
+                                WhatsApp <span class="text-dv-accent">↗</span>
+                            </a>
+                            <a id="social-linkedin" href="#INSERISCI_LINKEDIN" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-lg bg-dv-panel border border-dv-border text-white text-sm font-semibold hover:border-dv-accent transition-colors inline-flex items-center gap-1.5">
+                                LinkedIn <span class="text-dv-accent">↗</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Form di contatto -->
+                    <div class="lg:col-span-7">
+                        <form id="contact-form" novalidate class="p-6 sm:p-8 rounded-2xl bg-dv-panel border border-dv-border space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="form-name" class="block text-xs font-mono uppercase tracking-wider text-dv-lilac mb-2">Nome</label>
+                                    <input type="text" id="form-name" name="name" placeholder="Il tuo nome" class="w-full px-4 py-3 rounded-lg bg-dv-base border border-dv-border text-sm text-white placeholder:text-dv-lilac/40 focus:outline-none focus:border-dv-accent transition-colors">
+                                    <p id="error-name" class="hidden mt-1.5 text-xs text-rose-300">Inserisci il tuo nome.</p>
+                                </div>
+                                <div>
+                                    <label for="form-email" class="block text-xs font-mono uppercase tracking-wider text-dv-lilac mb-2">Email</label>
+                                    <input type="email" id="form-email" name="email" placeholder="nome@dominio.it" class="w-full px-4 py-3 rounded-lg bg-dv-base border border-dv-border text-sm text-white placeholder:text-dv-lilac/40 focus:outline-none focus:border-dv-accent transition-colors">
+                                    <p id="error-email" class="hidden mt-1.5 text-xs text-rose-300">Inserisci un indirizzo email valido.</p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="form-message" class="block text-xs font-mono uppercase tracking-wider text-dv-lilac mb-2">Messaggio</label>
+                                <textarea id="form-message" name="message" rows="4" placeholder="Raccontami in breve di cosa hai bisogno..." class="w-full px-4 py-3 rounded-lg bg-dv-base border border-dv-border text-sm text-white placeholder:text-dv-lilac/40 focus:outline-none focus:border-dv-accent transition-colors resize-y"></textarea>
+                                <p id="error-message" class="hidden mt-1.5 text-xs text-rose-300">Scrivi almeno un breve messaggio.</p>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                                <button type="submit" class="px-6 py-3 rounded-lg bg-dv-btn text-white text-sm font-semibold hover:bg-dv-accent transition-colors">
+                                    Invia messaggio
+                                </button>
+                                <p id="form-feedback" class="hidden text-sm font-medium text-dv-lilac">
+                                    Messaggio inviato correttamente. Ti risponderò presto.
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 8. FOOTER (#090212) -->
+    <footer class="bg-dv-footer">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-dv-lilac/80">
+            <p id="footer-copy">© 2026 Lucas Giarraffa</p>
+            <div class="flex flex-wrap items-center justify-center gap-6">
+                <a id="footer-email" href="mailto:giarraffalucas@gmail.com" class="hover:text-white transition-colors">giarraffalucas@gmail.com</a>
+                <a id="footer-whatsapp" href="https://wa.me/393270084353" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">WhatsApp ↗</a>
+                <a id="footer-linkedin" href="#INSERISCI_LINKEDIN" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">LinkedIn ↗</a>
+                <a href="#" class="hover:text-white transition-colors">Torna su ↑</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALE DETTAGLIO PROGETTO -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-dv-footer/85" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div id="modal-backdrop" class="absolute inset-0"></div>
+
+        <div class="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-cream border border-line p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-line">
+                <div>
+                    <p id="modal-meta" class="font-mono text-xs text-dv-btn mb-1">01 / 2026 · Mobile &amp; Web</p>
+                    <h3 id="modal-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">Titolo Progetto</h3>
+                </div>
+                <button type="button" id="modal-close" class="p-2 -mr-2 -mt-1 rounded-lg text-muted hover:text-ink hover:bg-surface transition-colors" aria-label="Chiudi modale">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <h4 class="font-mono text-xs uppercase tracking-wider text-dv-rich mb-1.5">Il problema</h4>
+                    <p id="modal-problem" class="text-sm sm:text-base text-ink leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <h4 class="font-mono text-xs uppercase tracking-wider text-dv-rich mb-1.5">La soluzione</h4>
+                    <p id="modal-solution" class="text-sm sm:text-base text-muted leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <h4 class="font-mono text-xs uppercase tracking-wider text-dv-rich mb-2">Stack e aree</h4>
+                    <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-line flex flex-wrap items-center gap-3">
+                <a id="modal-live-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-5 py-2.5 rounded-lg bg-dv-btn text-white text-sm font-semibold hover:bg-dv-accent transition-colors inline-flex items-center gap-1.5">
+                    Visita sito <span>↗</span>
+                </a>
+                <a id="modal-contact-btn" href="#contatti" class="px-5 py-2.5 rounded-lg bg-dv-base text-white text-sm font-semibold hover:bg-dv-rich transition-colors">
+                    Chiedi info sul progetto
+                </a>
+                <button type="button" id="modal-dismiss-btn" class="px-5 py-2.5 rounded-lg bg-surface border border-line text-dv-rich text-sm font-semibold hover:border-dv-btn transition-colors">
+                    Chiudi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         CONFIGURAZIONE CENTRALIZZATA — Modifica i tuoi dati qui
+    ======================================================================== -->
+    <script>
+        const portfolioData = {
+            name: "Lucas Giarraffa",
+            location: "Palermo, IT",
+            headline: "Lucas Giarraffa — Sviluppatore Web & Mobile",
+            availability: "Disponibile per collaborazioni · Palermo, IT",
+            subtitle: "Sono Lucas Giarraffa, sviluppatore con un anno di esperienza pratica da Palermo. Trasformo idee in applicazioni concrete, interfacce ordinate e codice facile da mantenere.",
+            email: "giarraffalucas@gmail.com",
+            whatsapp: "39INSERISCI_NUMERO", // Es. "393331234567" (senza + o spazi)
+            linkedin: "https://www.linkedin.com/in/lucas-giarraffa-37ab802b6",
+            // Inserisci qui il tuo endpoint Formspree reale (es. "https://formspree.io/f/xxxxxxxx")
+            formEndpoint: "",
+            year: 2026,
+
+            bio: [
+                "Ho iniziato a sviluppare da un anno e ho scelto il modo più diretto per imparare: costruire prodotti veri. Ogni progetto mi ha portato ad affrontare problemi concreti di interfaccia, gestione dei dati e usabilità su mobile e desktop.",
+                "Credo in uno sviluppo pulito ed essenziale. Niente complessità inutili: schermi ordinati, navigazione chiara e attenzione a ciò che serve davvero a chi usa l'app.",
+                "Oggi il mio focus è sui tre progetti che vedi qui sopra — Medea, FattiDiretti e YoSoyEvents — che continuano a crescere insieme alle mie competenze."
+            ],
+
+            stack: [
+                {
+                    index: "01",
+                    category: "Frontend & UI",
+                    description: "Interfacce responsive e curate nei dettagli.",
+                    items: ["HTML", "CSS", "JavaScript", "React", "UI/UX"]
+                },
+                {
+                    index: "02",
+                    category: "Mobile & Web App",
+                    description: "Applicazioni orientate alla rapidità d'uso.",
+                    items: ["Mobile", "Web App", "Responsive", "Stato & Flussi"]
+                },
+                {
+                    index: "03",
+                    category: "Backend & API",
+                    description: "Collegamento dati e servizi esterni.",
+                    items: ["Node.js", "REST API", "JSON", "Gestione Dati"]
+                },
+                {
+                    index: "04",
+                    category: "Workflow",
+                    description: "Versionamento e lavoro quotidiano ordinato.",
+                    items: ["Git", "GitHub", "VS Code", "Terminale"]
+                }
+            ],
+
+            projects: [
+                {
+                    id: "medea",
+                    index: "01",
+                    title: "Medea",
+                    year: "2026",
+                    category: "Web",
+                    role: "Design & Sviluppo Web",
+                    url: "https://www.medeabeautylounge.com",
+                    summary: "Sito web dedicato ai servizi beauty, alla presentazione dei trattamenti e alla prenotazione rapida online.",
+                    problem: "Presentare servizi e trattamenti in modo ordinato e permettere ai clienti di richiedere un appuntamento senza passaggi complicati.",
+                    solution: "Ho progettato e sviluppato un sito web responsive, pulito e veloce, con sezioni chiare per i trattamenti, gli orari e la prenotazione.",
+                    tags: ["Sito Web", "Responsive", "Booking", "UI/UX"],
+                    mockup: "medea"
+                },
+                {
+                    id: "fattidiretti",
+                    index: "02",
+                    title: "FattiDiretti",
+                    year: "2026",
+                    category: "Web",
+                    role: "Web Platform",
+                    url: "https://www.fattidiretti.com",
+                    summary: "Piattaforma web pensata per la pubblicazione e la lettura diretta di notizie e aggiornamenti della community.",
+                    problem: "Le informazioni locali e gli aggiornamenti della community si disperdono facilmente tra feed confusi e piattaforme pesanti.",
+                    solution: "Ho realizzato un feed web leggero ed editoriale con gerarchia tipografica chiara, categorie immediate e caricamento rapido su ogni schermo.",
+                    tags: ["Web", "Frontend", "Community", "Editorial UI"],
+                    mockup: "fattidiretti"
+                },
+                {
+                    id: "yosoyevents",
+                    index: "03",
+                    title: "YoSoyEvents",
+                    year: "2025",
+                    category: "Web",
+                    role: "Design & Sviluppo Web",
+                    url: "",
+                    summary: "Web app per la scoperta e la gestione di eventi, con vista a card chiara e consultazione immediata.",
+                    problem: "Trovare date, orari e dettagli degli eventi in programma dovrebbe richiedere pochi secondi, soprattutto da mobile.",
+                    solution: "Ho progettato e sviluppato un layout a griglia moderno in palette dark violet con filtri rapidi e schede evento ordinate e leggibili.",
+                    tags: ["Web", "UI/UX", "Eventi", "Responsive"],
+                    mockup: "yosoyevents"
+                }
+            ],
+
+            experiences: [
+                {
+                    index: "01",
+                    period: "2025 — 2026",
+                    role: "Sviluppo Web & Mobile Indipendente",
+                    place: "Palermo, IT",
+                    description: "Un anno di sviluppo pratico costruendo e iterando progetti completi dall'idea al rilascio: Medea, FattiDiretti e YoSoyEvents."
+                },
+                {
+                    index: "02",
+                    period: "2025",
+                    role: "Prototipazione & Studio sul Campo",
+                    place: "Progetti personali",
+                    description: "Apprendimento quotidiano su HTML, CSS, JavaScript, React, flussi mobile, versionamento con Git e progettazione UI/UX."
+                }
+            ]
+        };
+
+        // Mockup HTML/CSS ricchi e realistici per ogni progetto
+        function renderProjectMockup(type) {
+            if (type === "medea") {
+                return `
+                    <div class="mockup-frame rounded-2xl bg-dv-base border border-dv-border overflow-hidden min-h-[340px] flex flex-col">
+                        <div class="bg-dv-panel border-b border-dv-border px-4 py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-dv-border"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-dv-rich"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-dv-btn"></span>
+                            </div>
+                            <div class="px-3 py-0.5 rounded bg-dv-base border border-dv-border font-mono text-[10px] text-dv-lilac/75">
+                                medeabeautylounge.com
+                            </div>
+                            <div class="w-10"></div>
+                        </div>
+                        <div class="p-6 sm:p-7 flex-grow flex flex-col justify-between bg-dv-panel">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <p class="font-mono text-[10px] uppercase tracking-wider text-dv-accent">Medea Beauty</p>
+                                    <p class="text-base font-bold text-white">Prenota il tuo trattamento</p>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-dv-btn flex items-center justify-center text-xs font-bold text-white">M</div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                                <div class="p-3.5 rounded-xl bg-dv-band border border-dv-btn/60 space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-semibold text-white">Trattamento Viso</span>
+                                        <span class="font-mono text-[10px] text-dv-lilac">45 min</span>
+                                    </div>
+                                    <p class="text-[11px] text-dv-lilac/70">Prossimo slot: Oggi, 16:30</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-dv-base border border-dv-border space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-medium text-dv-lilac">Manicure Gel</span>
+                                        <span class="font-mono text-[10px] text-dv-lilac/60">30 min</span>
+                                    </div>
+                                    <p class="text-[11px] text-dv-lilac/50">Domani, 10:00</p>
+                                </div>
+                            </div>
+                            <div class="pt-1 flex justify-end">
+                                <div class="px-5 py-2 rounded-lg bg-dv-btn text-center text-xs font-semibold text-white">
+                                    Conferma appuntamento
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === "fattidiretti") {
+                return `
+                    <div class="mockup-frame rounded-2xl bg-dv-base border border-dv-border overflow-hidden min-h-[340px] flex flex-col">
+                        <div class="bg-dv-panel border-b border-dv-border px-4 py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-dv-border"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-dv-rich"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-dv-btn"></span>
+                            </div>
+                            <div class="px-3 py-0.5 rounded bg-dv-base border border-dv-border font-mono text-[10px] text-dv-lilac/75">
+                                fattidiretti.com
+                            </div>
+                            <div class="w-10"></div>
+                        </div>
+                        <div class="p-6 sm:p-7 flex-grow flex flex-col justify-between bg-surface">
+                            <div>
+                                <div class="flex items-center justify-between pb-3 mb-4 border-b border-line">
+                                    <span class="font-extrabold text-sm tracking-tight text-ink">FattiDiretti<span class="text-dv-btn">.</span></span>
+                                    <span class="px-2 py-0.5 rounded bg-dv-soft font-mono text-[10px] text-dv-btn font-medium">LIVE FEED</span>
+                                </div>
+                                <div class="space-y-3">
+                                    <div class="p-3.5 rounded-xl bg-cream border border-line">
+                                        <div class="flex items-center gap-2 font-mono text-[10px] text-dv-btn mb-1">
+                                            <span>NOTIZIA</span><span>·</span><span class="text-muted">2 min fa</span>
+                                        </div>
+                                        <p class="text-xs sm:text-sm font-bold text-ink leading-snug">Aggiornamento diretto dal territorio e nuove segnalazioni locali</p>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div class="p-3 rounded-xl bg-cream border border-line">
+                                            <div class="h-2 w-12 rounded bg-dv-btn mb-2"></div>
+                                            <div class="h-2 w-full rounded bg-ink/15 mb-1.5"></div>
+                                            <div class="h-2 w-3/4 rounded bg-ink/15"></div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-cream border border-line">
+                                            <div class="h-2 w-10 rounded bg-dv-accent mb-2"></div>
+                                            <div class="h-2 w-full rounded bg-ink/15 mb-1.5"></div>
+                                            <div class="h-2 w-2/3 rounded bg-ink/15"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="mockup-frame rounded-2xl bg-dv-base border border-dv-border overflow-hidden min-h-[340px] flex flex-col">
+                    <div class="bg-dv-panel border-b border-dv-border px-4 py-3 flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-dv-border"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-dv-rich"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-dv-btn"></span>
+                        </div>
+                        <div class="px-3 py-0.5 rounded bg-dv-base border border-dv-border font-mono text-[10px] text-dv-lilac/75">
+                            yosoyevents.app
+                        </div>
+                        <div class="w-10"></div>
+                    </div>
+                    <div class="p-6 sm:p-7 flex-grow flex flex-col justify-between bg-dv-panel">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-extrabold tracking-tight text-white">YoSoyEvents</span>
+                            <span class="px-2.5 py-1 rounded-full bg-dv-btn font-mono text-[10px] text-white">In programma</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="p-3.5 rounded-xl bg-dv-band border border-dv-accent/60">
+                                <p class="font-mono text-[10px] text-dv-accent mb-1">VEN · 21:00</p>
+                                <p class="text-xs font-bold text-white mb-2">Live Showcase</p>
+                                <div class="h-1.5 w-14 rounded bg-dv-lilac/40"></div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-dv-base border border-dv-border">
+                                <p class="font-mono text-[10px] text-dv-lilac/70 mb-1">SAB · 22:30</p>
+                                <p class="text-xs font-bold text-white mb-2">Night Session</p>
+                                <div class="h-1.5 w-12 rounded bg-dv-btn"></div>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-dv-base border border-dv-border flex items-center justify-between">
+                            <div>
+                                <p class="font-mono text-[10px] text-dv-lilac/65">Prossimo weekend</p>
+                                <p class="text-xs font-semibold text-white">3 eventi in evidenza</p>
+                            </div>
+                            <div class="px-3 py-1.5 rounded-lg bg-dv-btn text-[10px] font-semibold text-white">Scopri</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        let currentHeroIndex = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+        // Validazione e invio reale del form di contatto (Formspree + fallback mailto)
+        function setupContactForm() {
+            const form = document.getElementById('contact-form');
+            const feedback = document.getElementById('form-feedback');
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const name = document.getElementById('form-name');
+                const email = document.getElementById('form-email');
+                const message = document.getElementById('form-message');
+
+                const errName = document.getElementById('error-name');
+                const errEmail = document.getElementById('error-email');
+                const errMsg = document.getElementById('error-message');
+
+                let valid = true;
+
+                if (!name.value.trim()) {
+                    errName.classList.remove('hidden');
+                    valid = false;
+                } else {
+                    errName.classList.add('hidden');
+                }
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email.value.trim())) {
+                    errEmail.classList.remove('hidden');
+                    valid = false;
+                } else {
+                    errEmail.classList.add('hidden');
+                }
+
+                if (message.value.trim().length < 5) {
+                    errMsg.classList.remove('hidden');
+                    valid = false;
+                } else {
+                    errMsg.classList.add('hidden');
+                }
+
+                if (!valid) return;
+
+                const originalBtnText = submitBtn.textContent;
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Invio in corso...';
+                feedback.classList.add('hidden');
+                feedback.classList.remove('text-rose-300');
+                feedback.classList.add('text-dv-lilac');
+
+                // Se l'endpoint Formspree è configurato, invia via fetch
+                if (portfolioData.formEndpoint) {
+                    try {
+                        const response = await fetch(portfolioData.formEndpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                name: name.value.trim(),
+                                email: email.value.trim(),
+                                message: message.value.trim()
+                            })
+                        });
+
+                        if (!response.ok) throw new Error('Errore server');
+
+                        feedback.textContent = 'Messaggio inviato correttamente. Ti risponderò presto.';
+                        feedback.classList.remove('hidden');
+                        form.reset();
+                    } catch (err) {
+                        feedback.textContent = 'Invio non riuscito. Riprova o scrivimi direttamente via email.';
+                        feedback.classList.remove('text-dv-lilac');
+                        feedback.classList.add('text-rose-300');
+                        feedback.classList.remove('hidden');
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = originalBtnText;
+                        setTimeout(() => feedback.classList.add('hidden'), 5000);
+                    }
+                    return;
+                }
+
+                // Fallback immediato: apre il client email precompilato finché non inserisci formEndpoint
+                const subject = encodeURIComponent(`Nuovo contatto dal portfolio — ${name.value.trim()}`);
+                const body = encodeURIComponent(
+                    `Nome: ${name.value.trim()}\nEmail: ${email.value.trim()}\n\nMessaggio:\n${message.value.trim()}`
+                );
+                window.location.href = `mailto:${portfolioData.email}?subject=${subject}&body=${body}`;
+
+                feedback.textContent = 'Ho aperto la tua app email con il messaggio pronto da inviare.';
+                feedback.classList.remove('hidden');
+                form.reset();
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalBtnText;
+                setTimeout(() => feedback.classList.add('hidden'), 5000);
+            });
+        }
+
+        // Tilt 3D reattivo al mouse su mockup e card Hero
+        function setupTiltCards() {
+            document.querySelectorAll('.tilt-card, .mockup-frame').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-4px)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                });
+            });
+        }
+
+        // Auto-rotazione showcase nella Hero (in pausa al passaggio del mouse)
+        function setupHeroAutoRotate() {
+            const card = document.getElementById('hero-showcase-card');
+            if (!card) return;
+            let paused = false;
+            card.addEventListener('mouseenter', () => { paused = true; });
+            card.addEventListener('mouseleave', () => { paused = false; });
+            setInterval(() => {
+                if (paused) return;
+                currentHeroIndex = (currentHeroIndex + 1) % portfolioData.projects.length;
+                renderHeroSlide();
+            }, 4800);
+        }
+
+        // Hero Interactive Showcase
+        function setupHeroShowcase() {
+            const dotsWrap = document.getElementById('hero-switcher-dots');
+            dotsWrap.innerHTML = portfolioData.projects.map((p, i) => `
+                <button type="button" data-idx="${i}" aria-label="Mostra ${p.title}" class="hero-dot h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-dv-accent' : 'w-2 bg-dv-border hover:bg-dv-lilac'}"></button>
+            `).join('');
+
+            dotsWrap.querySelectorAll('.hero-dot').forEach(dot => {
+                dot.addEventListener('click', () => {
+                    currentHeroIndex = Number(dot.dataset.idx);
+                    renderHeroSlide();
+                });
+            });
+
+            document.getElementById('hero-prev-btn').addEventListener('click', () => {
+                currentHeroIndex = (currentHeroIndex - 1 + portfolioData.projects.length) % portfolioData.projects.length;
+                renderHeroSlide();
+            });
+
+            document.getElementById('hero-next-btn').addEventListener('click', () => {
+                currentHeroIndex = (currentHeroIndex + 1) % portfolioData.projects.length;
+                renderHeroSlide();
+            });
+
+            document.getElementById('hero-open-project').addEventListener('click', () => {
+                openModal(portfolioData.projects[currentHeroIndex].id);
+            });
+
+            renderHeroSlide();
+        }
+
+        function renderHeroSlide() {
+            const project = portfolioData.projects[currentHeroIndex];
+            const box = document.getElementById('hero-showcase-content');
+
+            box.style.opacity = '0';
+            box.style.transform = 'translateY(6px)';
+
+            setTimeout(() => {
+                box.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="font-mono text-xs text-dv-accent">${project.index} / ${project.year}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-dv-band border border-dv-border font-mono text-[10px] text-dv-lilac">${project.category}</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-3">${project.title}</h3>
+                        <p class="text-sm text-dv-lilac/80 leading-relaxed mb-6">${project.summary}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${project.tags.map(t => `<span class="px-2.5 py-1 rounded bg-dv-base border border-dv-border font-mono text-[11px] text-dv-lilac">${t}</span>`).join('')}
+                    </div>
+                `;
+                box.style.opacity = '1';
+                box.style.transform = 'translateY(0)';
+            }, 140);
+
+            document.querySelectorAll('.hero-dot').forEach((dot, i) => {
+                dot.className = `hero-dot h-1.5 rounded-full transition-all ${i === currentHeroIndex ? 'w-5 bg-dv-accent' : 'w-2 bg-dv-border hover:bg-dv-lilac'}`;
+            });
+        }
+
+        // Case Study Alternati
+        function renderCaseStudies(filter) {
+            const container = document.getElementById('projects-container');
+            const items = filter === 'Tutti'
+                ? portfolioData.projects
+                : portfolioData.projects.filter(p => p.category === filter);
+
+            container.innerHTML = items.map((project, idx) => {
+                const reverse = idx % 2 === 1;
+                return `
+                    <article class="case-study grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center reveal visible">
+                        <div class="lg:col-span-7 ${reverse ? 'lg:order-2' : ''}">
+                            ${renderProjectMockup(project.mockup)}
+                        </div>
+                        <div class="lg:col-span-5 ${reverse ? 'lg:order-1' : ''}">
+                            <div class="flex items-center gap-3 font-mono text-xs text-dv-btn mb-3">
+                                <span class="font-semibold">${project.index} / ${project.title}</span>
+                                <span class="text-line">|</span>
+                                <span class="text-muted">${project.category} · ${project.year}</span>
+                            </div>
+
+                            <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink mb-4">${project.title}</h3>
+                            <p class="text-base text-muted leading-relaxed mb-5">${project.summary}</p>
+
+                            <div class="space-y-2.5 text-sm border-l-2 border-dv-soft pl-4 mb-6">
+                                <p class="text-ink"><span class="font-semibold">Sfida:</span> ${project.problem}</p>
+                                <p class="text-muted"><span class="font-semibold text-ink">Soluzione:</span> ${project.solution}</p>
+                            </div>
+
+                            <div class="flex flex-wrap gap-1.5 mb-7">
+                                ${project.tags.map(tag => `
+                                    <span class="px-2.5 py-1 rounded-md bg-dv-soft font-mono text-[11px] text-dv-rich">${tag}</span>
+                                `).join('')}
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button type="button" data-id="${project.id}" class="open-modal-btn px-5 py-2.5 rounded-lg bg-dv-base text-white text-sm font-semibold hover:bg-dv-btn transition-colors inline-flex items-center gap-2">
+                                    Dettagli progetto <span>↗</span>
+                                </button>
+                                ${project.url ? `
+                                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-lg bg-cream border border-line text-dv-rich text-sm font-semibold hover:border-dv-btn transition-colors inline-flex items-center gap-1.5">
+                                        Visita sito <span>↗</span>
+                                    </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            container.querySelectorAll('.open-modal-btn').forEach(btn => {
+                btn.addEventListener('click', () => openModal(btn.dataset.id));
+            });
+
+            setupTiltCards();
+        }
+
+        // Filtri categoria
+        function setupFilters() {
+            const pills = document.querySelectorAll('.filter-pill');
+            pills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    pills.forEach(p => {
+                        p.className = 'filter-pill px-4 py-2 rounded-lg text-sm font-medium bg-cream border border-line text-dv-rich hover:border-dv-btn transition-colors';
+                    });
+                    pill.className = 'filter-pill px-4 py-2 rounded-lg text-sm font-medium bg-dv-base text-white transition-colors';
+                    renderCaseStudies(pill.dataset.filter);
+                });
+            });
+        }
+
+        // Modale progetto
+        const modal = document.getElementById('project-modal');
+        function openModal(id) {
+            const p = portfolioData.projects.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('modal-meta').textContent = `${p.index} / ${p.year} · ${p.category} · ${p.role}`;
+            document.getElementById('modal-title').textContent = p.title;
+            document.getElementById('modal-problem').textContent = p.problem;
+            document.getElementById('modal-solution').textContent = p.solution;
+            document.getElementById('modal-tags').innerHTML = p.tags
+                .map(t => `<span class="px-2.5 py-1 rounded-md bg-dv-soft font-mono text-xs text-dv-rich">${t}</span>`)
+                .join('');
+
+            const liveBtn = document.getElementById('modal-live-btn');
+            if (p.url) {
+                liveBtn.href = p.url;
+                liveBtn.classList.remove('hidden');
+            } else {
+                liveBtn.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function setupModal() {
+            document.getElementById('modal-close').addEventListener('click', closeModal);
+            document.getElementById('modal-dismiss-btn').addEventListener('click', closeModal);
+            document.getElementById('modal-contact-btn').addEventListener('click', closeModal);
+            document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+            });
+        }
+
+        // Menu mobile
+        function setupMobileMenu() {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+            menu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => menu.classList.add('hidden'));
+            });
+        }
+
+        // Copia email con execCommand (compatibile iframe)
+        function setupCopyEmail() {
+            const btn = document.getElementById('copy-email-btn');
+            btn.addEventListener('click', () => {
+                try {
+                    const temp = document.createElement('textarea');
+                    temp.value = portfolioData.email;
+                    temp.style.position = 'fixed';
+                    temp.style.opacity = '0';
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(temp);
+
+                    const original = btn.textContent;
+                    btn.textContent = 'Copiata!';
+                    btn.classList.replace('bg-dv-btn', 'bg-dv-accent');
+                    setTimeout(() => {
+                        btn.textContent = original;
+                        btn.classList.replace('bg-dv-accent', 'bg-dv-btn');
+                    }, 1800);
+                } catch (err) {
+                    console.error('Errore durante la copia:', err);
+                }
+            });
+        }
+
+        // Scroll reveal con IntersectionObserver
+        function setupScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Barra di progresso allo scroll
+        function setupScrollProgress() {
+            const bar = document.getElementById('scroll-progress');
+            if (!bar) return;
+            window.addEventListener('scroll', () => {
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+                bar.style.width = `${pct}%`;
+            }, { passive: true });
+        }
+
+        // Contatori numerici animati nella Hero
+        function setupCountUp() {
+            document.querySelectorAll('.count-up').forEach(el => {
+                const target = Number(el.dataset.target || 0);
+                const pad = Number(el.dataset.pad || 0);
+                let current = 0;
+                const stepTime = 240;
+                const timer = setInterval(() => {
+                    current += 1;
+                    el.textContent = String(current).padStart(pad, '0');
+                    if (current >= target) clearInterval(timer);
+                }, stepTime);
+            });
+        }
+
+        // Popola bio, stack, percorso e link reali
+        function renderStaticContent() {
+            document.title = portfolioData.headline;
+            document.getElementById('hero-availability').textContent = portfolioData.availability;
+            document.getElementById('hero-subtitle').textContent = portfolioData.subtitle;
+            document.getElementById('footer-copy').textContent = `© ${portfolioData.year} ${portfolioData.name}`;
+
+            const emailLinks = ['contact-email-text', 'contact-mailto-btn', 'footer-email'];
+            emailLinks.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = `mailto:${portfolioData.email}`;
+            });
+            document.getElementById('contact-email-text').textContent = portfolioData.email;
+            document.getElementById('footer-email').textContent = portfolioData.email;
+
+            ['social-linkedin', 'footer-linkedin'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && portfolioData.linkedin) el.href = portfolioData.linkedin;
+            });
+
+            ['social-whatsapp', 'footer-whatsapp'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && portfolioData.whatsapp) el.href = `https://wa.me/${portfolioData.whatsapp}`;
+            });
+            document.getElementById('bio-container').innerHTML = portfolioData.bio
+                .map(p => `<p>${p}</p>`)
+                .join('');
+
+            document.getElementById('stack-container').innerHTML = portfolioData.stack
+                .map(group => `
+                    <div class="p-5 rounded-xl bg-dv-base border border-dv-border hover:border-dv-accent transition-colors">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono text-xs text-dv-accent">${group.index}</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white mb-1">${group.category}</h4>
+                        <p class="text-xs text-dv-lilac/70 mb-4">${group.description}</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${group.items.map(item => `
+                                <span class="px-2.5 py-1 rounded bg-dv-panel border border-dv-border font-mono text-[11px] text-dv-lilac">${item}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+            document.getElementById('experience-container').innerHTML = portfolioData.experiences
+                .map(exp => `
+                    <div class="relative">
+                        <span class="absolute -left-[2.15rem] sm:-left-[2.9rem] top-1.5 w-3.5 h-3.5 rounded-full bg-dv-btn border-4 border-cream"></span>
+                        <p class="font-mono text-xs text-dv-btn font-semibold mb-1">${exp.index} / ${exp.period}</p>
+                        <h3 class="text-xl font-bold text-ink">${exp.role}</h3>
+                        <p class="text-sm font-medium text-muted mb-2">${exp.place}</p>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed max-w-2xl">${exp.description}</p>
+                    </div>
+                `).join('');
+        }
+
+        // Avvio completo della pagina
+        renderStaticContent();
+        setupHeroShowcase();
+        setupHeroAutoRotate();
+        renderCaseStudies('Tutti');
+        setupFilters();
+        setupModal();
+        setupMobileMenu();
+        setupCopyEmail();
+        setupContactForm();
+        setupScrollReveal();
+        setupScrollProgress();
+        setupCountUp();
+        });
+    </script>
+</body>
+</html>
